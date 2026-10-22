@@ -7,10 +7,13 @@ def handle_solve(args):
     """Обработчик команды solve. Возвращает код завершения."""
     # Коэффициенты: либо все три, либо ни одного
     if args.a is None and args.b is None and args.c is None:
+        raw_a = input("Введите A: ")
+        raw_b = input("Введите B: ")
+        raw_c = input("Введите C: ")
         try:
-            a = int(input("Введите A: "))
-            b = int(input("Введите B: "))
-            c = int(input("Введите C: "))
+            a = int(raw_a)
+            b = int(raw_b)
+            c = int(raw_c)
         except ValueError:
             raise ValueError("коэффициент не является целым числом")
     elif args.a is not None and args.b is not None and args.c is not None:
