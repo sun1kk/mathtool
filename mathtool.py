@@ -1,5 +1,5 @@
 import sys
-from calc import equation, stats, series, integration
+from calc import equation, stats, series, integration, arrays, sorting
 from cli import build_parser
 
 
@@ -117,14 +117,34 @@ def handle_integrate(args):
     print(f"Значение интеграла: {result:.{integration.DIGITS}f}")
     return 0
 
+def handle_fill(args):
+    """Обработчик команды fill. Возвращает код завершения."""
+    raise ValueError("команда fill ещё не реализована")
+
+
+def handle_sort(args):
+    """Обработчик команды sort. Возвращает код завершения."""
+    raise ValueError("команда sort ещё не реализована")
+
+
+def handle_search(args):
+    """Обработчик команды search. Возвращает код завершения."""
+    raise ValueError("команда search ещё не реализована")
+
+
 HANDLERS = {
     "solve": handle_solve,
     "stats": handle_stats,
     "series": handle_series,
     "integrate": handle_integrate,
+    "fill": handle_fill,
+    "sort": handle_sort,
+    "search": handle_search,
 }
 
+
 def main(argv):
+    """Точка входа: разбирает параметры и вызывает обработчик. Возвращает код завершения."""
     parser = build_parser()
     args = parser.parse_args(argv)
 
