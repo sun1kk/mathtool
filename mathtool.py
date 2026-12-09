@@ -182,7 +182,13 @@ def handle_fill(args):
 
 def handle_sort(args):
     """Обработчик команды sort. Возвращает код завершения."""
-    raise ValueError("команда sort ещё не реализована")
+    values = read_array(args.input)
+    method = sorting.METHODS[args.method]     # функция сортировки по имени
+    descending = args.order == "desc"         # True — по убыванию
+    method(values, descending)                # сортирует сам список
+    output_array(values, args.output)
+    print("Массив отсортирован.")
+    return 0
 
 
 def handle_search(args):
