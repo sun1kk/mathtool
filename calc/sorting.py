@@ -36,8 +36,22 @@ def selection_sort(values, descending=False):
         values[i], values[best] = values[best], values[i]
 
 
+def insertion_sort(values, descending=False):
+    """Сортировка вставками. Изменяет переданный список, возвращает None."""
+    n = len(values)
+    for i in range(1, n):                     # i от 1 до n - 1: начало уже упорядочено
+        current = values[i]                   # элемент, который вставляем
+        j = i
+        # сдвигаем вправо всё, что должно стоять после current
+        while j > 0 and out_of_order(values[j - 1], current, descending):
+            values[j] = values[j - 1]
+            j = j - 1
+        values[j] = current                   # вставляем на освободившееся место
+
+
 # Таблица сортировок: имя метода из командной строки -> функция сортировки
 METHODS = {
     "bubble": bubble_sort,
     "selection": selection_sort,
+    "insertion": insertion_sort,
 }
