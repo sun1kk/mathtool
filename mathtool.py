@@ -174,7 +174,10 @@ def output_array(values, path):
 
 def handle_fill(args):
     """Обработчик команды fill. Возвращает код завершения."""
-    raise ValueError("команда fill ещё не реализована")
+    arrays.check_fill_params(args.count, args.min, args.max)
+    values = arrays.fill(args.count, args.min, args.max, args.seed)
+    output_array(values, args.output)
+    return 0
 
 
 def handle_sort(args):
