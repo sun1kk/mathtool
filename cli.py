@@ -1,7 +1,7 @@
 import argparse
-
 from calc.series import FORMULAS
 from calc.integration import FUNCTIONS
+
 
 def build_parser():
     """Создаёт и возвращает разборщик параметров командной строки."""
@@ -33,7 +33,9 @@ def build_parser():
     series = subparsers.add_parser(
         "series", help="сумма числового ряда", allow_abbrev=False
     )
-    series.add_argument("--func", required=True, help="какой ряд суммировать")
+    series.add_argument(
+        "--func", required=True, choices=sorted(FORMULAS), help="какой ряд суммировать"
+    )
     group = series.add_mutually_exclusive_group(required=True)
     group.add_argument(
         "--terms", type=int, help="сколько слагаемых сложить (остановка по количеству)"
@@ -46,7 +48,7 @@ def build_parser():
     integrate = subparsers.add_parser(
         "integrate", help="численное интегрирование", allow_abbrev=False
     )
-  integrate.add_argument(
+    integrate.add_argument(
         "--func", required=True, choices=sorted(FUNCTIONS), help="какую функцию интегрировать"
     )
     integrate.add_argument(

@@ -61,7 +61,15 @@ def handle_stats(args):
         with open(args.input, encoding="utf-8-sig") as handle:
             values = read_numbers(handle)
     else:
-        values = read_numbers(sys.stdin)
+        text = ""
+        line = input()
+        while line != "":
+            text = text + " " + line
+            line = input()
+        values = read_numbers([text])
+        
+        # values = read_numbers(sys.stdin)
+
 
     stats.check_numbers(values)
 
