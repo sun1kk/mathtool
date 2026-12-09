@@ -49,9 +49,26 @@ def insertion_sort(values, descending=False):
         values[j] = current                   # вставляем на освободившееся место
 
 
+def counting_sort(values, descending=False):
+    """Сортировка подсчётом. Изменяет переданный список, возвращает None."""
+    # счётчик для каждого возможного значения от MIN_VALUE до MAX_VALUE
+    counts = [0] * (MAX_VALUE - MIN_VALUE + 1)
+    for value in values:
+        counts[value - MIN_VALUE] += 1        # номер счётчика = значение - MIN_VALUE
+    indexes = list(range(len(counts)))        # номера счётчиков от 0 до последнего
+    if descending:
+        indexes.reverse()                     # по убыванию — обходим с конца
+    k = 0                                     # куда записывать следующий элемент
+    for index in indexes:
+        for _ in range(counts[index]):        # значение встречалось counts[index] раз
+            values[k] = index + MIN_VALUE
+            k = k + 1
+
+
 # Таблица сортировок: имя метода из командной строки -> функция сортировки
 METHODS = {
     "bubble": bubble_sort,
     "selection": selection_sort,
     "insertion": insertion_sort,
+    "counting": counting_sort,
 }
