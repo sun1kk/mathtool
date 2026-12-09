@@ -1,4 +1,5 @@
 import sys
+import time
 from calc import equation, stats, series, integration, arrays, sorting
 from cli import build_parser
 
@@ -172,6 +173,15 @@ def output_array(values, path):
         print(f"Записано элементов: {len(values)} в файл {path}")
 
 
+def measure(name, operation, parameters):
+    """Выполняет operation(*parameters), выводит время в stderr и возвращает результат."""
+    start = time.perf_counter()               # отметка времени до операции
+    result = operation(*parameters)           # список параметров распаковывается
+    elapsed = time.perf_counter() - start     # сколько секунд прошло
+    print(f"Время операции {name}: {elapsed:.6f} с", file=sys.stderr)
+    return result
+
+
 def handle_fill(args):
     """Обработчик команды fill. Возвращает код завершения."""
     arrays.check_fill_params(args.count, args.min, args.max)
@@ -185,7 +195,8 @@ def handle_sort(args):
     values = read_array(args.input)
     method = sorting.METHODS[args.method]     # функция сортировки по имени
     descending = args.order == "desc"         # True — по убыванию
-    method(values, descending)                # сортирует сам список
+    # замеряется только сама сортировка: данные уже прочитаны, вывод ещё не начался
+    measure(f"sort ({args.method})", method, [values, descending])
     output_array(values, args.output)
     print("Массив отсортирован.")
     return 0
