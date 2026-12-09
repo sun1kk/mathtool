@@ -24,7 +24,20 @@ def bubble_sort(values, descending=False):
             break
 
 
+def selection_sort(values, descending=False):
+    """Сортировка выбором. Изменяет переданный список, возвращает None."""
+    n = len(values)
+    for i in range(n - 1):                    # место, которое заполняем: i от 0 до n - 2
+        best = i                              # индекс лучшего элемента среди оставшихся
+        for j in range(i + 1, n):             # ищем лучший в хвосте: j от i + 1 до n - 1
+            if out_of_order(values[best], values[j], descending):
+                best = j
+        # ставим найденный элемент на место i
+        values[i], values[best] = values[best], values[i]
+
+
 # Таблица сортировок: имя метода из командной строки -> функция сортировки
 METHODS = {
     "bubble": bubble_sort,
+    "selection": selection_sort,
 }
