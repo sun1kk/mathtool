@@ -33,3 +33,31 @@ def fill(count, low=MIN_VALUE, high=MAX_VALUE, seed=None):
     for _ in range(count):
         values.append(random.randint(low, high))  # randint включает обе границы
     return values
+
+
+def check_search_value(value):
+    """Проверяет искомое значение. При ошибке возбуждает ValueError."""
+    if abs(value) > MAX_SEARCH:
+        raise ValueError(f"искомое значение по модулю больше {MAX_SEARCH}")
+
+
+def check_ascending(values):
+    """Проверяет, что каждый элемент не больше следующего. Иначе ValueError."""
+    for i in range(len(values) - 1):
+        if values[i] > values[i + 1]:
+            raise ValueError("массив не упорядочен по возрастанию")
+
+
+def binary_search(values, target):
+    """Двоичный поиск в списке по возрастанию. Возвращает индекс с нуля или None."""
+    left = 0
+    right = len(values) - 1
+    while left <= right:                      # пока границы не сошлись
+        middle = (left + right) // 2          # середина отрезка поиска
+        if values[middle] == target:
+            return middle                     # нашли
+        if values[middle] < target:
+            left = middle + 1                 # искомое правее середины
+        else:
+            right = middle - 1                # искомое левее середины
+    return None                               # не нашли

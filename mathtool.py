@@ -193,7 +193,16 @@ def handle_sort(args):
 
 def handle_search(args):
     """Обработчик команды search. Возвращает код завершения."""
-    raise ValueError("команда search ещё не реализована")
+    arrays.check_search_value(args.value)
+    values = read_array(args.input)
+    arrays.check_ascending(values)            # порядок проверяется до поиска
+    index = arrays.binary_search(values, args.value)
+    if index is None:
+        print(f"Значение {args.value} не найдено.")
+        return 1
+    # пользователю показываем номер с единицы
+    print(f"Значение {args.value} имеет элемент с индексом {index + 1}.")
+    return 0
 
 
 HANDLERS = {
