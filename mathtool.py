@@ -117,6 +117,61 @@ def handle_integrate(args):
     print(f"Значение интеграла: {result:.{integration.DIGITS}f}")
     return 0
 
+def read_array(path):
+    """Читает массив целых чисел из файла или с клавиатуры и проверяет его.
+
+    Общая функция для команд sort и search.
+    """
+    if path is not None:
+        # Файл читается целиком
+        with open(path, encoding="utf-8-sig") as handle:
+            text = handle.read()
+    else:
+        # С клавиатуры: строки до пустой строки (или из пробелов) либо до конца ввода
+        print("Введите целые числа; пустая строка — конец ввода:", file=sys.stderr)
+        lines = []
+        while True:
+            try:
+                line = input()
+            except EOFError:          # конец потока: Ctrl+Z и Enter или конец конвейера
+                break
+            if line.strip() == "":    # пустая строка или строка из пробелов
+                break
+            lines.append(line)
+        text = " ".join(lines)
+
+    # Запятые считаются разделителями так же, как пробелы
+    values = []
+    for word in text.replace(",", " ").split():
+        try:
+            values.append(int(word))
+        except ValueError:
+            raise ValueError(f"{word} не является целым числом")
+
+    arrays.check_array(values)
+    return values
+
+
+def format_array(values):
+    """Строка с элементами массива через пробел."""
+    return " ".join(str(x) for x in values)
+
+
+def write_array(path, values):
+    """Записывает массив в файл одной строкой (UTF-8)."""
+    with open(path, "w", encoding="utf-8") as handle:
+        handle.write(format_array(values) + "\n")
+
+
+def output_array(values, path):
+    """Выводит массив на экран или, если задан путь, записывает его в файл."""
+    if path is None:
+        print(format_array(values))
+    else:
+        write_array(path, values)
+        print(f"Записано элементов: {len(values)} в файл {path}")
+
+
 def handle_fill(args):
     """Обработчик команды fill. Возвращает код завершения."""
     raise ValueError("команда fill ещё не реализована")
