@@ -65,10 +65,50 @@ def counting_sort(values, descending=False):
             k = k + 1
 
 
+def before(a, b, descending):
+    """True, если a должно стоять раньше b в результате (сравнение строгое).
+
+    Это функция out_of_order из работы № 3 с переставленными аргументами.
+    """
+    return out_of_order(b, a, descending)
+
+
+def quick_range(values, left, right, descending):
+    """Упорядочивает часть values[left..right] (обе границы включены)."""
+    while left < right:                       # в части больше одного элемента
+        pivot = values[(left + right) // 2]   # опорное ЗНАЧЕНИЕ из середины части
+        i = left
+        j = right
+        while i <= j:                         # двигаем индексы навстречу друг другу
+            while before(values[i], pivot, descending):
+                i += 1                        # слева уже на своём месте
+            while before(pivot, values[j], descending):
+                j -= 1                        # справа уже на своём месте
+            if i <= j:
+                # оба элемента не с той стороны опорного — меняем их местами
+                values[i], values[j] = values[j], values[i]
+                i += 1
+                j -= 1
+        # теперь части left..j и i..right упорядочиваются отдельно:
+        # меньшая — рекурсивным вызовом, большая — следующим проходом цикла while
+        if j - left < right - i:
+            quick_range(values, left, j, descending)
+            left = i
+        else:
+            quick_range(values, i, right, descending)
+            right = j
+
+
+def quick(values, descending=False):
+    """Быстрая сортировка Хоара. Изменяет переданный список, возвращает None."""
+    quick_range(values, 0, len(values) - 1, descending)
+
+
 # Таблица сортировок: имя метода из командной строки -> функция сортировки
 METHODS = {
     "bubble": bubble_sort,
     "selection": selection_sort,
     "insertion": insertion_sort,
     "counting": counting_sort,
+    "quick": quick,
 }
