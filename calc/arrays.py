@@ -36,6 +36,16 @@ def fill(count, low=MIN_VALUE, high=MAX_VALUE, seed=None):
     return values
 
 
+def shuffle(values, seed=None):
+    """Перемешивание Фишера–Йетса. Изменяет список на месте, возвращает None.
+
+    Пустой список допустим: перемешивать нечего.
+    """
+    rng = random.Random(seed)                 # свой генератор, один на вызов
+    for i in range(len(values) - 1, 0, -1):   # i от n - 1 до 1 включительно
+        j = rng.randint(0, i)                 # j из ещё не закреплённой части 0..i
+        values[i], values[j] = values[j], values[i]
+
 def check_search_value(value):
     """Проверяет искомое значение. При ошибке возбуждает ValueError."""
     if abs(value) > MAX_SEARCH:
