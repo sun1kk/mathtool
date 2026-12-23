@@ -136,6 +136,33 @@ def merge(values, descending=False):
     merge_range(values, 0, len(values) - 1, descending)
 
 
+def sift_down(values, i, size, descending):
+    """Просеивает элемент i вниз по куче из первых size элементов списка."""
+    while True:
+        chosen = i                            # кто должен быть наверху: i или его дети
+        for c in [2 * i + 1, 2 * i + 2]:      # индексы дочерних узлов
+            if c < size:                      # ребёнок есть в рабочей части кучи
+                if before(values[chosen], values[c], descending):
+                    chosen = c
+        if chosen == i:                       # i уже на своём месте
+            return
+        values[i], values[chosen] = values[chosen], values[i]
+        i = chosen                            # продолжаем просеивать ниже
+
+
+def heap(values, descending=False):
+    """Пирамидальная сортировка. Изменяет переданный список, возвращает None.
+
+    По возрастанию строится максимальная куча, по убыванию — минимальная.
+    """
+    n = len(values)
+    for i in range(n // 2 - 1, -1, -1):       # построение кучи: i от n // 2 - 1 до 0
+        sift_down(values, i, n, descending)
+    for end in range(n - 1, 0, -1):           # end от n - 1 до 1
+        values[0], values[end] = values[end], values[0]   # вершину кучи — в конец
+        sift_down(values, 0, end, descending)  # элемент end больше не в куче
+
+
 # Таблица сортировок: имя метода из командной строки -> функция сортировки
 METHODS = {
     "bubble": bubble_sort,
@@ -144,4 +171,5 @@ METHODS = {
     "counting": counting_sort,
     "quick": quick,
     "merge": merge,
+    "heap": heap,
 }
