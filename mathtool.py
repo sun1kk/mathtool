@@ -1,6 +1,6 @@
 import sys
 import time
-from calc import equation, stats, series, integration, arrays, sorting
+from calc import equation, stats, series, integration, arrays, sorting, selection
 from cli import build_parser
 
 
@@ -216,6 +216,24 @@ def handle_search(args):
     return 0
 
 
+def handle_select(args):
+    """Обработчик команды select. Возвращает код завершения."""
+    values = read_array(args.input)
+    # недопустимый k: statistic вызывает ValueError, main выводит его как ошибку данных
+    value = selection.statistic(values, args.rank, args.seed)
+    print(f"Значение порядковой статистики: {value}")
+    return 0
+
+
+def handle_shuffle(args):
+    """Обработчик команды shuffle. Возвращает код завершения."""
+    values = read_array(args.input)
+    arrays.shuffle(values, args.seed)         # перемешивает сам список
+    output_array(values, args.output)
+    print("Массив перемешан.")
+    return 0
+
+
 HANDLERS = {
     "solve": handle_solve,
     "stats": handle_stats,
@@ -224,6 +242,8 @@ HANDLERS = {
     "fill": handle_fill,
     "sort": handle_sort,
     "search": handle_search,
+    "select": handle_select,
+    "shuffle": handle_shuffle,
 }
 
 
