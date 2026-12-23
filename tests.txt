@@ -1497,3 +1497,698 @@ F(x) = x / (x + 1)
   (в 3,3 раза) — в 11.1 раза ((10000/3000)² ≈ 11,1).
 - Время сортировки подсчётом растёт примерно пропорционально размеру: в 2.7 и 3.2 раза
   при росте списка в 3 и 3,3 раза.
+
+
+======================================================================
+ЛАБОРАТОРНАЯ РАБОТА № 4. Методы quick, merge, heap (часть 3.1)
+======================================================================
+
+Команды запускаются из корня репозитория; example.txt содержит 24 -76 81 43 -5.
+Тесты с конвейером ("..." | python mathtool.py ...) записаны для PowerShell и заменяют
+ввод с клавиатуры; подсказка ввода выводится в stderr и в тестах не показана.
+Команда sort пишет в stderr строку времени, например «Время операции sort (heap): 0.000123 с»;
+значение времени заранее не задано, поэтому в тестах указано <время>.
+
+----------------------------------------------------------------------
+Примеры из части 1
+----------------------------------------------------------------------
+
+Тест 1. quick по возрастанию
+Команда: python mathtool.py sort -m quick -i example.txt
+Вывод:
+-76 -5 24 43 81
+Массив отсортирован.
+stderr: Время операции sort (quick): <время> с
+Код возврата: 0
+
+Тест 2. merge по убыванию
+Команда: python mathtool.py sort -m merge --order desc -i example.txt
+Вывод:
+81 43 24 -5 -76
+Массив отсортирован.
+stderr: Время операции sort (merge): <время> с
+Код возврата: 0
+
+Тест 3. heap с записью в файл
+Команда: python mathtool.py sort -m heap -i example.txt -o sorted.txt
+Вывод:
+Записано элементов: 5 в файл sorted.txt
+Массив отсортирован.
+stderr: Время операции sort (heap): <время> с
+Код возврата: 0
+
+Тест 4. чтение записанного файла: поиск в нём
+Команда: python mathtool.py search -v 43 -i sorted.txt
+Вывод:
+Значение 43 имеет элемент с индексом 4.
+Код возврата: 0
+
+----------------------------------------------------------------------
+Все семь методов на example.txt (24 -76 81 43 -5)
+----------------------------------------------------------------------
+
+Тест 5. bubble, asc
+Команда: python mathtool.py sort -m bubble -i example.txt
+Вывод:
+-76 -5 24 43 81
+Массив отсортирован.
+stderr: Время операции sort (bubble): <время> с
+Код возврата: 0
+
+Тест 6. bubble, desc
+Команда: python mathtool.py sort -m bubble -i example.txt --order desc
+Вывод:
+81 43 24 -5 -76
+Массив отсортирован.
+stderr: Время операции sort (bubble): <время> с
+Код возврата: 0
+
+Тест 7. selection, asc
+Команда: python mathtool.py sort -m selection -i example.txt
+Вывод:
+-76 -5 24 43 81
+Массив отсортирован.
+stderr: Время операции sort (selection): <время> с
+Код возврата: 0
+
+Тест 8. selection, desc
+Команда: python mathtool.py sort -m selection -i example.txt --order desc
+Вывод:
+81 43 24 -5 -76
+Массив отсортирован.
+stderr: Время операции sort (selection): <время> с
+Код возврата: 0
+
+Тест 9. insertion, asc
+Команда: python mathtool.py sort -m insertion -i example.txt
+Вывод:
+-76 -5 24 43 81
+Массив отсортирован.
+stderr: Время операции sort (insertion): <время> с
+Код возврата: 0
+
+Тест 10. insertion, desc
+Команда: python mathtool.py sort -m insertion -i example.txt --order desc
+Вывод:
+81 43 24 -5 -76
+Массив отсортирован.
+stderr: Время операции sort (insertion): <время> с
+Код возврата: 0
+
+Тест 11. counting, asc
+Команда: python mathtool.py sort -m counting -i example.txt
+Вывод:
+-76 -5 24 43 81
+Массив отсортирован.
+stderr: Время операции sort (counting): <время> с
+Код возврата: 0
+
+Тест 12. counting, desc
+Команда: python mathtool.py sort -m counting -i example.txt --order desc
+Вывод:
+81 43 24 -5 -76
+Массив отсортирован.
+stderr: Время операции sort (counting): <время> с
+Код возврата: 0
+
+Тест 13. quick, asc
+Команда: python mathtool.py sort -m quick -i example.txt
+Вывод:
+-76 -5 24 43 81
+Массив отсортирован.
+stderr: Время операции sort (quick): <время> с
+Код возврата: 0
+
+Тест 14. quick, desc
+Команда: python mathtool.py sort -m quick -i example.txt --order desc
+Вывод:
+81 43 24 -5 -76
+Массив отсортирован.
+stderr: Время операции sort (quick): <время> с
+Код возврата: 0
+
+Тест 15. merge, asc
+Команда: python mathtool.py sort -m merge -i example.txt
+Вывод:
+-76 -5 24 43 81
+Массив отсортирован.
+stderr: Время операции sort (merge): <время> с
+Код возврата: 0
+
+Тест 16. merge, desc
+Команда: python mathtool.py sort -m merge -i example.txt --order desc
+Вывод:
+81 43 24 -5 -76
+Массив отсортирован.
+stderr: Время операции sort (merge): <время> с
+Код возврата: 0
+
+Тест 17. heap, asc
+Команда: python mathtool.py sort -m heap -i example.txt
+Вывод:
+-76 -5 24 43 81
+Массив отсортирован.
+stderr: Время операции sort (heap): <время> с
+Код возврата: 0
+
+Тест 18. heap, desc
+Команда: python mathtool.py sort -m heap -i example.txt --order desc
+Вывод:
+81 43 24 -5 -76
+Массив отсортирован.
+stderr: Время операции sort (heap): <время> с
+Код возврата: 0
+
+----------------------------------------------------------------------
+Сортировка quick: оба направления (ввод через конвейер PowerShell)
+----------------------------------------------------------------------
+
+Тест 19. quick, asc, один элемент
+Команда: "7" | python mathtool.py sort -m quick --order asc
+Вывод:
+7
+Массив отсортирован.
+stderr: Время операции sort (quick): <время> с
+Код возврата: 0
+
+Тест 20. quick, asc, 2 элемента
+Команда: "2 1" | python mathtool.py sort -m quick --order asc
+Вывод:
+1 2
+Массив отсортирован.
+stderr: Время операции sort (quick): <время> с
+Код возврата: 0
+
+Тест 21. quick, asc, 3 элемента
+Команда: "3 -1 2" | python mathtool.py sort -m quick --order asc
+Вывод:
+-1 2 3
+Массив отсортирован.
+stderr: Время операции sort (quick): <время> с
+Код возврата: 0
+
+Тест 22. quick, asc, 5 элементов
+Команда: "5 -1 4 0 2" | python mathtool.py sort -m quick --order asc
+Вывод:
+-1 0 2 4 5
+Массив отсортирован.
+stderr: Время операции sort (quick): <время> с
+Код возврата: 0
+
+Тест 23. quick, asc, повторы
+Команда: "3 1 3 2 1" | python mathtool.py sort -m quick --order asc
+Вывод:
+1 1 2 3 3
+Массив отсортирован.
+stderr: Время операции sort (quick): <время> с
+Код возврата: 0
+
+Тест 24. quick, asc, одинаковые значения
+Команда: "4 4 4 4" | python mathtool.py sort -m quick --order asc
+Вывод:
+4 4 4 4
+Массив отсортирован.
+stderr: Время операции sort (quick): <время> с
+Код возврата: 0
+
+Тест 25. quick, asc, готовый порядок
+Команда: "1 2 3 4 5" | python mathtool.py sort -m quick --order asc
+Вывод:
+1 2 3 4 5
+Массив отсортирован.
+stderr: Время операции sort (quick): <время> с
+Код возврата: 0
+
+Тест 26. quick, asc, обратный порядок
+Команда: "5 4 3 2 1" | python mathtool.py sort -m quick --order asc
+Вывод:
+1 2 3 4 5
+Массив отсортирован.
+stderr: Время операции sort (quick): <время> с
+Код возврата: 0
+
+Тест 27. quick, desc, один элемент
+Команда: "7" | python mathtool.py sort -m quick --order desc
+Вывод:
+7
+Массив отсортирован.
+stderr: Время операции sort (quick): <время> с
+Код возврата: 0
+
+Тест 28. quick, desc, 2 элемента
+Команда: "2 1" | python mathtool.py sort -m quick --order desc
+Вывод:
+2 1
+Массив отсортирован.
+stderr: Время операции sort (quick): <время> с
+Код возврата: 0
+
+Тест 29. quick, desc, 3 элемента
+Команда: "3 -1 2" | python mathtool.py sort -m quick --order desc
+Вывод:
+3 2 -1
+Массив отсортирован.
+stderr: Время операции sort (quick): <время> с
+Код возврата: 0
+
+Тест 30. quick, desc, 5 элементов
+Команда: "5 -1 4 0 2" | python mathtool.py sort -m quick --order desc
+Вывод:
+5 4 2 0 -1
+Массив отсортирован.
+stderr: Время операции sort (quick): <время> с
+Код возврата: 0
+
+Тест 31. quick, desc, повторы
+Команда: "3 1 3 2 1" | python mathtool.py sort -m quick --order desc
+Вывод:
+3 3 2 1 1
+Массив отсортирован.
+stderr: Время операции sort (quick): <время> с
+Код возврата: 0
+
+Тест 32. quick, desc, одинаковые значения
+Команда: "4 4 4 4" | python mathtool.py sort -m quick --order desc
+Вывод:
+4 4 4 4
+Массив отсортирован.
+stderr: Время операции sort (quick): <время> с
+Код возврата: 0
+
+Тест 33. quick, desc, готовый порядок
+Команда: "1 2 3 4 5" | python mathtool.py sort -m quick --order desc
+Вывод:
+5 4 3 2 1
+Массив отсортирован.
+stderr: Время операции sort (quick): <время> с
+Код возврата: 0
+
+Тест 34. quick, desc, обратный порядок
+Команда: "5 4 3 2 1" | python mathtool.py sort -m quick --order desc
+Вывод:
+5 4 3 2 1
+Массив отсортирован.
+stderr: Время операции sort (quick): <время> с
+Код возврата: 0
+
+----------------------------------------------------------------------
+Сортировка merge: оба направления (ввод через конвейер PowerShell)
+----------------------------------------------------------------------
+
+Тест 35. merge, asc, один элемент
+Команда: "7" | python mathtool.py sort -m merge --order asc
+Вывод:
+7
+Массив отсортирован.
+stderr: Время операции sort (merge): <время> с
+Код возврата: 0
+
+Тест 36. merge, asc, 2 элемента
+Команда: "2 1" | python mathtool.py sort -m merge --order asc
+Вывод:
+1 2
+Массив отсортирован.
+stderr: Время операции sort (merge): <время> с
+Код возврата: 0
+
+Тест 37. merge, asc, 3 элемента
+Команда: "3 -1 2" | python mathtool.py sort -m merge --order asc
+Вывод:
+-1 2 3
+Массив отсортирован.
+stderr: Время операции sort (merge): <время> с
+Код возврата: 0
+
+Тест 38. merge, asc, 5 элементов
+Команда: "5 -1 4 0 2" | python mathtool.py sort -m merge --order asc
+Вывод:
+-1 0 2 4 5
+Массив отсортирован.
+stderr: Время операции sort (merge): <время> с
+Код возврата: 0
+
+Тест 39. merge, asc, повторы
+Команда: "3 1 3 2 1" | python mathtool.py sort -m merge --order asc
+Вывод:
+1 1 2 3 3
+Массив отсортирован.
+stderr: Время операции sort (merge): <время> с
+Код возврата: 0
+
+Тест 40. merge, asc, одинаковые значения
+Команда: "4 4 4 4" | python mathtool.py sort -m merge --order asc
+Вывод:
+4 4 4 4
+Массив отсортирован.
+stderr: Время операции sort (merge): <время> с
+Код возврата: 0
+
+Тест 41. merge, asc, готовый порядок
+Команда: "1 2 3 4 5" | python mathtool.py sort -m merge --order asc
+Вывод:
+1 2 3 4 5
+Массив отсортирован.
+stderr: Время операции sort (merge): <время> с
+Код возврата: 0
+
+Тест 42. merge, asc, обратный порядок
+Команда: "5 4 3 2 1" | python mathtool.py sort -m merge --order asc
+Вывод:
+1 2 3 4 5
+Массив отсортирован.
+stderr: Время операции sort (merge): <время> с
+Код возврата: 0
+
+Тест 43. merge, desc, один элемент
+Команда: "7" | python mathtool.py sort -m merge --order desc
+Вывод:
+7
+Массив отсортирован.
+stderr: Время операции sort (merge): <время> с
+Код возврата: 0
+
+Тест 44. merge, desc, 2 элемента
+Команда: "2 1" | python mathtool.py sort -m merge --order desc
+Вывод:
+2 1
+Массив отсортирован.
+stderr: Время операции sort (merge): <время> с
+Код возврата: 0
+
+Тест 45. merge, desc, 3 элемента
+Команда: "3 -1 2" | python mathtool.py sort -m merge --order desc
+Вывод:
+3 2 -1
+Массив отсортирован.
+stderr: Время операции sort (merge): <время> с
+Код возврата: 0
+
+Тест 46. merge, desc, 5 элементов
+Команда: "5 -1 4 0 2" | python mathtool.py sort -m merge --order desc
+Вывод:
+5 4 2 0 -1
+Массив отсортирован.
+stderr: Время операции sort (merge): <время> с
+Код возврата: 0
+
+Тест 47. merge, desc, повторы
+Команда: "3 1 3 2 1" | python mathtool.py sort -m merge --order desc
+Вывод:
+3 3 2 1 1
+Массив отсортирован.
+stderr: Время операции sort (merge): <время> с
+Код возврата: 0
+
+Тест 48. merge, desc, одинаковые значения
+Команда: "4 4 4 4" | python mathtool.py sort -m merge --order desc
+Вывод:
+4 4 4 4
+Массив отсортирован.
+stderr: Время операции sort (merge): <время> с
+Код возврата: 0
+
+Тест 49. merge, desc, готовый порядок
+Команда: "1 2 3 4 5" | python mathtool.py sort -m merge --order desc
+Вывод:
+5 4 3 2 1
+Массив отсортирован.
+stderr: Время операции sort (merge): <время> с
+Код возврата: 0
+
+Тест 50. merge, desc, обратный порядок
+Команда: "5 4 3 2 1" | python mathtool.py sort -m merge --order desc
+Вывод:
+5 4 3 2 1
+Массив отсортирован.
+stderr: Время операции sort (merge): <время> с
+Код возврата: 0
+
+----------------------------------------------------------------------
+Сортировка heap: оба направления (ввод через конвейер PowerShell)
+----------------------------------------------------------------------
+
+Тест 51. heap, asc, один элемент
+Команда: "7" | python mathtool.py sort -m heap --order asc
+Вывод:
+7
+Массив отсортирован.
+stderr: Время операции sort (heap): <время> с
+Код возврата: 0
+
+Тест 52. heap, asc, 2 элемента
+Команда: "2 1" | python mathtool.py sort -m heap --order asc
+Вывод:
+1 2
+Массив отсортирован.
+stderr: Время операции sort (heap): <время> с
+Код возврата: 0
+
+Тест 53. heap, asc, 3 элемента
+Команда: "3 -1 2" | python mathtool.py sort -m heap --order asc
+Вывод:
+-1 2 3
+Массив отсортирован.
+stderr: Время операции sort (heap): <время> с
+Код возврата: 0
+
+Тест 54. heap, asc, 5 элементов
+Команда: "5 -1 4 0 2" | python mathtool.py sort -m heap --order asc
+Вывод:
+-1 0 2 4 5
+Массив отсортирован.
+stderr: Время операции sort (heap): <время> с
+Код возврата: 0
+
+Тест 55. heap, asc, повторы
+Команда: "3 1 3 2 1" | python mathtool.py sort -m heap --order asc
+Вывод:
+1 1 2 3 3
+Массив отсортирован.
+stderr: Время операции sort (heap): <время> с
+Код возврата: 0
+
+Тест 56. heap, asc, одинаковые значения
+Команда: "4 4 4 4" | python mathtool.py sort -m heap --order asc
+Вывод:
+4 4 4 4
+Массив отсортирован.
+stderr: Время операции sort (heap): <время> с
+Код возврата: 0
+
+Тест 57. heap, asc, готовый порядок
+Команда: "1 2 3 4 5" | python mathtool.py sort -m heap --order asc
+Вывод:
+1 2 3 4 5
+Массив отсортирован.
+stderr: Время операции sort (heap): <время> с
+Код возврата: 0
+
+Тест 58. heap, asc, обратный порядок
+Команда: "5 4 3 2 1" | python mathtool.py sort -m heap --order asc
+Вывод:
+1 2 3 4 5
+Массив отсортирован.
+stderr: Время операции sort (heap): <время> с
+Код возврата: 0
+
+Тест 59. heap, desc, один элемент
+Команда: "7" | python mathtool.py sort -m heap --order desc
+Вывод:
+7
+Массив отсортирован.
+stderr: Время операции sort (heap): <время> с
+Код возврата: 0
+
+Тест 60. heap, desc, 2 элемента
+Команда: "2 1" | python mathtool.py sort -m heap --order desc
+Вывод:
+2 1
+Массив отсортирован.
+stderr: Время операции sort (heap): <время> с
+Код возврата: 0
+
+Тест 61. heap, desc, 3 элемента
+Команда: "3 -1 2" | python mathtool.py sort -m heap --order desc
+Вывод:
+3 2 -1
+Массив отсортирован.
+stderr: Время операции sort (heap): <время> с
+Код возврата: 0
+
+Тест 62. heap, desc, 5 элементов
+Команда: "5 -1 4 0 2" | python mathtool.py sort -m heap --order desc
+Вывод:
+5 4 2 0 -1
+Массив отсортирован.
+stderr: Время операции sort (heap): <время> с
+Код возврата: 0
+
+Тест 63. heap, desc, повторы
+Команда: "3 1 3 2 1" | python mathtool.py sort -m heap --order desc
+Вывод:
+3 3 2 1 1
+Массив отсортирован.
+stderr: Время операции sort (heap): <время> с
+Код возврата: 0
+
+Тест 64. heap, desc, одинаковые значения
+Команда: "4 4 4 4" | python mathtool.py sort -m heap --order desc
+Вывод:
+4 4 4 4
+Массив отсортирован.
+stderr: Время операции sort (heap): <время> с
+Код возврата: 0
+
+Тест 65. heap, desc, готовый порядок
+Команда: "1 2 3 4 5" | python mathtool.py sort -m heap --order desc
+Вывод:
+5 4 3 2 1
+Массив отсортирован.
+stderr: Время операции sort (heap): <время> с
+Код возврата: 0
+
+Тест 66. heap, desc, обратный порядок
+Команда: "5 4 3 2 1" | python mathtool.py sort -m heap --order desc
+Вывод:
+5 4 3 2 1
+Массив отсортирован.
+stderr: Время операции sort (heap): <время> с
+Код возврата: 0
+
+----------------------------------------------------------------------
+Чтение с клавиатуры, файлы и ошибки данных
+----------------------------------------------------------------------
+
+Тест 67. ввод в несколько строк, запятые и пробелы
+Команда: "9, -8`n7 -6,  100" | python mathtool.py sort -m quick
+Вывод:
+-8 -6 7 9 100
+Массив отсортирован.
+stderr: Время операции sort (quick): <время> с
+Код возврата: 0
+
+Тест 68. граничные значения -100 и 100
+Команда: "100 -100 0 -100 100" | python mathtool.py sort -m merge --order desc
+Вывод:
+100 100 0 -100 -100
+Массив отсортирован.
+stderr: Время операции sort (merge): <время> с
+Код возврата: 0
+
+Тест 69. запись в файл
+Команда: python mathtool.py sort -m merge -i small.txt -o result_merge_small.txt
+Вывод:
+Записано элементов: 20 в файл result_merge_small.txt
+Массив отсортирован.
+stderr: Время операции sort (merge): <время> с
+Код возврата: 0
+
+Тест 70. нецелое число
+Команда: "1 2.5 3" | python mathtool.py sort -m heap
+Вывод: <пусто>
+stderr: ОШИБКА: 2.5 не является целым числом
+Код возврата: 1
+
+Тест 71. значение вне диапазона
+Команда: "1 101 3" | python mathtool.py sort -m quick
+Вывод: <пусто>
+stderr: ОШИБКА: значение 101 вне диапазона -100..100
+Код возврата: 1
+
+Тест 72. пустой ввод
+Команда: "" | python mathtool.py sort -m merge
+Вывод: <пусто>
+stderr: ОШИБКА: количество элементов вне диапазона 1..1000000
+Код возврата: 1
+
+Тест 73. файл не существует
+Команда: python mathtool.py sort -m heap -i nosuch.txt
+Вывод: <пусто>
+stderr: ОШИБКА: [Errno 2] No such file or directory: 'nosuch.txt'
+Код возврата: 1
+
+Тест 74. неизвестный метод
+Команда: python mathtool.py sort -m shell -i example.txt
+Вывод: <пусто>
+stderr: сообщение argparse об ошибке в параметрах (usage: ...)
+Код возврата: 2
+
+Тест 75. неверное направление
+Команда: python mathtool.py sort -m quick --order down -i example.txt
+Вывод: <пусто>
+stderr: сообщение argparse об ошибке в параметрах (usage: ...)
+Код возврата: 2
+
+----------------------------------------------------------------------
+Команды предыдущих работ
+----------------------------------------------------------------------
+
+Тест 76. вернуть sorted.txt из работы № 3 (пример её части 1)
+Команда: python mathtool.py sort -m counting -i small.txt -o sorted.txt
+Вывод:
+Записано элементов: 20 в файл sorted.txt
+Массив отсортирован.
+stderr: Время операции sort (counting): <время> с
+Код возврата: 0
+Примечание: тест 3 перезаписывает sorted.txt; эта команда возвращает его
+
+Тест 77. search из работы № 3
+Команда: python mathtool.py search -v 5 -i sorted.txt
+Вывод:
+Значение 5 имеет элемент с индексом 15.
+Код возврата: 0
+
+Тест 78. fill из работы № 3
+Команда: python mathtool.py fill -c 5 --seed 42
+Вывод:
+63 -72 -94 89 -30
+Код возврата: 0
+
+Тест 79. bubble из работы № 3
+Команда: python mathtool.py sort -m bubble -i small.txt
+Вывод:
+-10 -10 -8 -7 -7 -6 -4 -2 -2 2 2 3 4 4 5 5 5 8 9 10
+Массив отсортирован.
+stderr: Время операции sort (bubble): <время> с
+Код возврата: 0
+
+Тест 80. solve
+Команда: python mathtool.py solve -a 1 -b -3 -c 2
+Вывод:
+Уравнение квадратное
+D = 1
+x1 = 2.000
+x2 = 1.000
+Код возврата: 0
+
+Тест 81. stats из файла
+Команда: python mathtool.py stats --input example.txt
+Вывод:
+Количество: 5
+Сумма: 67.000
+Ср. арифм.: 13.400
+Сумма кв.: 14787.000
+Ср. кв.: 54.382
+Дисперсия: 2777.840
+СКО: 52.705
+Станд. откл.: 58.926
+Наименьшее: -76.000
+Наибольшее: 81.000
+Положительных: 3
+Отрицательных: 2
+Код возврата: 0
+
+Тест 82. series
+Команда: python mathtool.py series --func sqplus --terms 6
+Вывод:
+S = 1/(1^2+1) - 1/(2^2+1) + 1/(3^2+1) - ...
+Слагаемых: 6
+Сумма ряда: 0.3526
+Код возврата: 0
+
+Тест 83. integrate
+Команда: python mathtool.py integrate --func ratio --from 0 --to 20 --steps 1000
+Вывод:
+F(x) = x / (x + 1)
+Значение интеграла: 16.9459
+Код возврата: 0
