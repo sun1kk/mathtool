@@ -104,6 +104,38 @@ def quick(values, descending=False):
     quick_range(values, 0, len(values) - 1, descending)
 
 
+def merge_halves(values, left, middle, right, descending):
+    """Сливает упорядоченные части values[left..middle] и values[middle+1..right]."""
+    result = []                               # временный список для слияния
+    i = left                                  # текущий элемент левой части
+    j = middle + 1                            # текущий элемент правой части
+    while i <= middle and j <= right:
+        if before(values[j], values[i], descending):
+            result.append(values[j])          # правый должен стоять раньше
+            j += 1
+        else:
+            result.append(values[i])          # при равных первым берётся левый
+            i += 1
+    result.extend(values[i:middle + 1])       # остаток левой части (может быть пуст)
+    result.extend(values[j:right + 1])        # остаток правой части (может быть пуст)
+    values[left:right + 1] = result           # возвращаем слитую часть на место
+
+
+def merge_range(values, left, right, descending):
+    """Упорядочивает часть values[left..right] слиянием (границы включены)."""
+    if left >= right:                         # один элемент или пусто — уже упорядочено
+        return
+    middle = (left + right) // 2
+    merge_range(values, left, middle, descending)        # левая половина
+    merge_range(values, middle + 1, right, descending)   # правая половина
+    merge_halves(values, left, middle, right, descending)
+
+
+def merge(values, descending=False):
+    """Сортировка слиянием. Изменяет переданный список, возвращает None."""
+    merge_range(values, 0, len(values) - 1, descending)
+
+
 # Таблица сортировок: имя метода из командной строки -> функция сортировки
 METHODS = {
     "bubble": bubble_sort,
@@ -111,4 +143,5 @@ METHODS = {
     "insertion": insertion_sort,
     "counting": counting_sort,
     "quick": quick,
+    "merge": merge,
 }
